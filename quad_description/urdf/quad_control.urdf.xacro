@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="quadrotor">
+
+  <!--
+    Control 专用：
+    - 包含 floating_joint，仅用于 ros2_control 的 6DOF 接口
+    - 不用于 Gazebo spawn
+  -->
+
+  <!-- KDL 不支持 root link 有惯性：这里加一个 dummy root 只影响 TF，不影响 Gazebo -->
+  <link name="dummy_root" />
+
+  <xacro:include filename="$(find quad_description)/urdf/quad.urdf.xacro" />
+  <xacro:include filename="$(find quad_description)/urdf/quad.ros2_control.xacro" />
+
+  <!-- 把 dummy_root 固定到实际根 base_link_virtual_link -->
+  <joint name="dummy_root_joint" type="fixed">
+    <parent link="dummy_root" />
+    <child link="base_link_virtual_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+
+  <!-- 仅在控制描述里保留 floating_joint（Gazebo 不消费这个文件） -->
+
+</robot>

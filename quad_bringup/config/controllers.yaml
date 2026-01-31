@@ -1,0 +1,81 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 500  # >= 1/att_dt(2ms)=500Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    adrc_controller:
+      type: quad_controller/AdrcController
+
+adrc_controller:
+  ros__parameters:
+    use_sim_time: true
+
+    mass: 0.65
+    gravity: 9.81
+
+    target:
+      position: [0.0, 0.0, 1.5]
+      yaw: 0.0
+
+    loops:
+      pos_dt: 0.10
+      vel_dt: 0.02
+      att_dt: 0.002
+
+    thrust:
+      t_min: 0.0
+      t_max: 20.0
+      tdot_max: 80.0   # N/s
+
+    # b0 标定（关键：不同环不同单位/对象）
+    b0:
+      pos: [1.0, 1.0, 1.0]     # 位置环 ESO b0：输入是 v_ref (m/s) 对 z2 的影响
+      vel: [1.0, 1.0, 1.0]     # 速度环 ESO b0：输入是 a_eq (m/s^2)
+      att: [1.0, 1.0, 1.0]     # 姿态环 ESO b0：输入是 torque (Nm)
+
+    # TD 参数（位置/速度/姿态）
+    td:
+      pos_r: [5.0, 5.0, 8.0]
+      pos_h: [0.05, 0.05, 0.05]
+      vel_r: [10.0, 10.0, 12.0]
+      vel_h: [0.02, 0.02, 0.02]
+      att_r: [15.0, 15.0, 10.0]
+      att_h: [0.005, 0.005, 0.005]
+
+    # ESO 增益
+    eso:
+      pos_beat1: [30.0, 30.0, 50.0]
+      pos_beat2: [300.0, 300.0, 500.0]
+      pos_beat3: [1000.0, 1000.0, 2000.0]
+
+      vel_beat1: [50.0, 50.0, 80.0]
+      vel_beat2: [500.0, 500.0, 800.0]
+      vel_beat3: [2000.0, 2000.0, 3000.0]
+
+      att_beat1: [50.0, 50.0, 40.0]
+      att_beat2: [500.0, 500.0, 400.0]
+      att_beat3: [1000.0, 1000.0, 800.0]
+
+    # ADRC_Ctrl 增益（线性）
+    ctrl:
+      pos_k1: [2.0, 2.0, 3.0]
+      pos_k2: [0.6, 0.6, 0.8]
+      pos_omin: -4.0
+      pos_omax: 4.0
+
+      vel_k1: [3.0, 3.0, 4.0]
+      vel_k2: [0.8, 0.8, 1.2]
+      vel_omin: -10.0
+      vel_omax: 10.0
+
+      # 姿态环 ADRC 参数 (替换原 att_pd)
+      att_k1: [5.0, 5.0, 3.0]
+      att_k2: [0.3, 0.3, 0.2]
+      att_omin: -5.0
+      att_omax: 5.0
+
+    # 最终输出限幅
+    att_limit:
+      torque_max: [0.5, 0.5, 0.5]

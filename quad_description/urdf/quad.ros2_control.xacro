@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <ros2_control name="QuadSystem" type="system">
+      <hardware>
+        <plugin>quad_hardware/GazeboQuadHardware</plugin>
+      </hardware>
+
+  <joint name="floating_joint">
+        <state_interface name="position.x"/>
+        <state_interface name="position.y"/>
+        <state_interface name="position.z"/>
+
+        <state_interface name="orientation.x"/>
+        <state_interface name="orientation.y"/>
+        <state_interface name="orientation.z"/>
+        <state_interface name="orientation.w"/>
+
+        <state_interface name="velocity.linear.x"/>
+        <state_interface name="velocity.linear.y"/>
+        <state_interface name="velocity.linear.z"/>
+
+        <state_interface name="velocity.angular.x"/>
+        <state_interface name="velocity.angular.y"/>
+        <state_interface name="velocity.angular.z"/>
+
+        <command_interface name="force.x"/>
+        <command_interface name="force.y"/>
+        <command_interface name="force.z"/>
+
+        <command_interface name="torque.x"/>
+        <command_interface name="torque.y"/>
+        <command_interface name="torque.z"/>
+      </joint>
+    </ros2_control>
+
+</robot>

@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="quadrotor">
+
+  <!--
+    Gazebo Spawn 专用：
+    - 不包含 floating_joint（Gazebo urdf2sdf 对 floating joint 支持不完整，会触发 relative_to 图断开）
+    - 仍保留 base_link_virtual_link + base_link_virtual(fixed) 以保证模型树连通
+  -->
+
+  <!-- Gazebo spawn：使用 quad_base（包含 Gazebo 插件），并显式关闭 floating_joint -->
+  <xacro:include filename="$(find quad_description)/urdf/quad_base.urdf.xacro" />
+
+  <!-- 通过 arg 透传到 quad.urdf.xacro -->
+  <xacro:arg name="enable_floating_joint" default="false" />
+
+</robot>

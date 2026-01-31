@@ -1,0 +1,7 @@
+<library path="quad_hardware">
+  <class name="quad_hardware/GazeboQuadHardware"
+         type="quad_hardware::GazeboQuadHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Gazebo quadrotor hardware interface via ROS topics</description>
+  </class>
+</library>

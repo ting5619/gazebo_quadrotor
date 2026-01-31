@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="quadrotor">
+
+  <!-- 是否在 URDF 中声明 floating_joint（仅供 ros2_control 使用，Gazebo spawn 侧应关闭） -->
+  <xacro:arg name="enable_floating_joint" default="true" />
+
+  <!--
+  根链接不要带惯性（KDL 不支持 root link inertia）。
+  由 base_link_virtual(floating) 提供 6DOF 状态/接口，base_link 是 Gazebo 里的真实刚体。
+  -->
+  <!--
+    Gazebo 侧不使用 floating joint 时，模型只需要一个实体根链接。
+    因此不在这里引入 dummy_root/base_link_virtual_link（否则会出现两个 root link）。
+    ros2_control 的 6DOF 接口用虚拟 joint 提供即可，不要求 URDF 里真的存在 floating joint。
+  -->
+
+  <!-- Base Link (Gazebo 中真正存在的刚体) -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+  <!-- Gazebo 对 package:// mesh 的解析依赖额外 model path；先用简单几何保证可显示 -->
+  <box size="0.28 0.28 0.05" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.28 0.28 0.05" />
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.65" />
+      <inertia ixx="0.005" ixy="0.0" ixz="0.0" iyy="0.005" iyz="0.0" izz="0.009" />
+    </inertial>
+  </link>
+
+  <!--
+    6DOF 浮动关节：Gazebo 的 urdf2sdf 处理 floating joint 时会生成 relative_to=base_link_virtual
+    但不创建对应 frame，导致模型断开。因此这里默认不在“仿真用 URDF”里启用它。
+    ros2_control 的 6DOF 接口通过 quad.ros2_control.xacro 暴露即可。
+  -->
+  <!--
+    同时满足：
+    - ros2_control 需要 URDF 里存在名为 base_link_virtual 的 joint
+    - Gazebo 不要看到 floating joint（会触发 relative_to=base_link_virtual 断开图）
+    
+    方案：提供一个虚拟父链接 base_link_virtual_link + 一个 fixed joint base_link_virtual。
+    这样 joint 名字存在，Gazebo 也能正常生成模型树。
+  -->
+  <link name="base_link_virtual_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="1e-6" />
+      <inertia ixx="1e-9" ixy="0" ixz="0" iyy="1e-9" iyz="0" izz="1e-9" />
+    </inertial>
+  </link>
+
+  <joint name="base_link_virtual" type="fixed">
+    <parent link="base_link_virtual_link"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- 仅为 ros2_control 提供 joint 名称与类型（Gazebo spawn 侧通过 enable_floating_joint:=false 关闭） -->
+  <xacro:if value="$(arg enable_floating_joint)">
+    <joint name="floating_joint" type="floating">
+      <parent link="base_link_virtual_link"/>
+      <child link="base_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
+
+</robot>

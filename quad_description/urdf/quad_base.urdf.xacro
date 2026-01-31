@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="quadrotor">
+
+  <xacro:arg name="enable_floating_joint" default="false" />
+  <xacro:include filename="$(find quad_description)/urdf/quad.urdf.xacro" />
+  <xacro:include filename="$(find quad_description)/urdf/quad.ros2_control.xacro" />
+
+  <!--
+    注意：Gazebo 的 urdf2sdf 对 floating joint 支持不完整，会把 base_link 的 pose
+    设为 relative_to='base_link_virtual'，但并不会创建对应的 frame，导致 MODEL
+    relative_to 图断开（Error Code 26/28）。
+    
+    因此：
+    - 这里给 Gazebo 的 URDF 只保留可模拟的刚体（base_link 等），不包含 floating joint。
+    - ros2_control 的 6DOF 接口仍通过 quad.ros2_control.xacro 的虚拟 joint 暴露。
+  -->
+  <gazebo>
+    <disable_fixed_joint_lumping>true</disable_fixed_joint_lumping>
+  </gazebo>
+
+  <gazebo>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu">
+      <topic>/quad/imu</topic>
+      <frame_id>base_link</frame_id>
+      <update_rate>500</update_rate>
+    </plugin>
+
+    <plugin
+      filename="gz-sim-odometry-publisher-system"
+      name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_topic>/quad/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <update_rate>500</update_rate>
+    </plugin>
+
+    <gazebo reference="base_link">
+      <self_collide>false</self_collide>
+    </gazebo>
+  </gazebo>
+
+</robot>

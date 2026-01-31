@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="empty">
+    <gravity>0 0 -9.81</gravity>
+
+    <physics name="default_physics" default="true" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+
+    <scene>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.7 0.7 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"></plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"></plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"></plugin>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <!-- World-level system: ApplyLinkWrench 必须挂在 world 下 -->
+    <plugin filename="gz-sim-apply-link-wrench-system" name="gz::sim::systems::ApplyLinkWrench">
+      <!--
+        gz-sim 8.x (当前 8.10.0) 下，为了“必定生效”，优先用 entity_name 精确指定目标 link：
+          <entity_name>model::link</entity_name>
+
+        同时保留旧字段（link_name / wrench_topic）作为向后兼容，避免不同发行版参数名差异导致不解析。
+      -->
+
+  <!-- 目标 link（model::link）
+       注：scene/info 显示 quadrotor model id=10，真实 link=base_link_virtual_link (id=11)。
+       ApplyLinkWrench 在不同发行版里字段名可能不同：这里同时给 entity_name 与 link_name，取其一也能命中。
+       entity_name 是 gz-sim 系统插件更常用/更“硬”的匹配字段。 -->
+      <entity_name>quadrotor::base_link_virtual_link</entity_name>
+      <link_name>quadrotor::base_link_virtual_link</link_name>
+
+  <!-- wrench 输入 topic（ROS<->GZ bridge 也使用此名字） -->
+      <wrench_topic>/model/quadrotor/wrench</wrench_topic>
+
+  <!-- 以物理步长 1ms 为基准，设置到 1000Hz 以确保每步都处理 wrench -->
+  <update_rate>1000</update_rate>
+    </plugin>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
